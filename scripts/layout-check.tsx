@@ -145,7 +145,7 @@ function makeActivity(id: number, daysBack: number, spec: SportSpec, scale = 1):
   const distance = Math.round(spec.distance * scale);
   const movingTime = Math.round(spec.movingTime * scale);
   return {
-    id,
+    id: String(id),
     name: spec.name,
     type: spec.type,
     ...isoPair(daysBack, 6 + (id % 3) * 6),
@@ -197,7 +197,7 @@ rows.push({
 });
 
 const ATHLETE: AthleteProfile = {
-  id: 42,
+  id: '42',
   firstName: 'Bryan',
   lastName: 'Brazil',
   profile: 'https://dgalywyr863hv.cloudfront.net/pictures/avatar/athlete/large.png',
@@ -255,7 +255,7 @@ const PLANNED_ROUTES: PlannedRoute[] = Array.from({ length: 8 }, (_, i) => ({
   polyline: makeRoute(i * 7 + 2),
 }));
 const PHOTOS: PhotoItem[] = Array.from({ length: 10 }, (_, i) => ({
-  activityId: 9_000 + i,
+  activityId: String(9_000 + i),
   url: TRANSPARENT_PNG,
   name: `Ride photo ${i + 1}`,
   startDateLocal: isoPair(i * 4, 9).startDateLocal,

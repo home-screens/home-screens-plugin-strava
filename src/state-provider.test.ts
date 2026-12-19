@@ -4,7 +4,7 @@ import type { ActivityRow } from './types';
 
 function row(overrides: Partial<ActivityRow> = {}): ActivityRow {
   return {
-    id: Math.floor(Math.random() * 1e9),
+    id: String(Math.floor(Math.random() * 1e9)),
     name: 'Activity',
     type: 'Run',
     startDate: '2025-06-05T12:00:00Z',

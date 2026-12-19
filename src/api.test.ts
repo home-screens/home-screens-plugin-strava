@@ -1,6 +1,9 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   fetchActivities,
+  fetchActivityDetail,
+  fetchAthlete,
+  fetchAthleteStats,
   mapActivity,
   mapActivityDetail,
   mapRoute,
@@ -49,7 +52,7 @@ describe('mapActivity', () => {
   it('maps the row fields', () => {
     const row = mapActivity(rawActivity());
     expect(row).toMatchObject({
-      id: 42,
+      id: '42',
       name: 'Lunch Ride',
       startDate: '2025-06-05T17:00:00Z',
       startDateLocal: '2025-06-05T12:00:00Z',
@@ -158,6 +161,43 @@ describe('mapRoute', () => {
     expect(route.id).toBe('77');
     expect(route.polyline).toBe('full');
     expect(route.estimatedTime).toBeUndefined();
+  });
+});
+
+describe('ids past what a number can hold', () => {
+  // 2^53 + 1: JSON.parse rounds the numeric form to ...992
+  const BIG = '9007199254740993';
+
+  it('takes the activity id from id_str', () => {
+    expect(mapActivity(rawActivity({ id: 9007199254740993, id_str: BIG })).id).toBe(BIG);
+    expect(mapActivityDetail({ id: 9007199254740993, id_str: BIG }).id).toBe(BIG);
+  });
+
+  it('asks for an activity by its exact id', async () => {
+    const calls: string[] = [];
+    stubSdk(async (_id, opts) => {
+      calls.push(opts.url);
+      return jsonResponse({ id: 9007199254740993, id_str: BIG });
+    });
+    const detail = await fetchActivityDetail(BIG);
+    expect(calls[0].endsWith(`/activities/${BIG}`)).toBe(true);
+    expect(detail.id).toBe(BIG);
+  });
+
+  it('asks for the athlete stats by the exact athlete id', async () => {
+    const calls: string[] = [];
+    stubSdk(async (_id, opts) => {
+      calls.push(opts.url);
+      return jsonResponse(
+        opts.url.endsWith('/athlete')
+          ? { id: 9007199254740993, id_str: BIG, firstname: 'Ada', lastname: 'Lovelace' }
+          : {},
+      );
+    });
+    const athlete = await fetchAthlete();
+    expect(athlete.id).toBe(BIG);
+    await fetchAthleteStats(athlete.id);
+    expect(calls[1].endsWith(`/athletes/${BIG}/stats`)).toBe(true);
   });
 });
 

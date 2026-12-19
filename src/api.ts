@@ -65,6 +65,14 @@ function str(v: unknown): string {
   return typeof v === 'string' ? v : '';
 }
 
+/**
+ * An activity or athlete id as text. Strava's numeric ids can exceed 2^53,
+ * where a JavaScript number silently rounds; id_str carries the exact value.
+ */
+function idOf(raw: Record<string, unknown>): string {
+  return str(raw.id_str) || (raw.id == null ? '' : String(raw.id));
+}
+
 function optNum(v: unknown): number | undefined {
   return typeof v === 'number' && Number.isFinite(v) ? v : undefined;
 }
@@ -78,7 +86,7 @@ export function mapActivity(raw: Record<string, unknown>): ActivityRow {
   const map = raw.map as Record<string, unknown> | undefined;
   const polyline = str(map?.summary_polyline);
   return {
-    id: num(raw.id),
+    id: idOf(raw),
     name: str(raw.name),
     // sport_type supersedes type and carries the new sports (Padel, Dance, …)
     type: str(raw.sport_type) || str(raw.type) || 'Workout',
@@ -149,7 +157,7 @@ function mapGearList(raw: unknown): GearItem[] {
 export async function fetchAthlete(): Promise<AthleteProfile> {
   const raw = await stravaGet<Record<string, unknown>>('/athlete');
   return {
-    id: num(raw.id),
+    id: idOf(raw),
     firstName: str(raw.firstname),
     lastName: str(raw.lastname),
     profile: str(raw.profile) || undefined,
@@ -174,7 +182,7 @@ function mapTotals(raw: unknown): ActivityTotals {
   };
 }
 
-export async function fetchAthleteStats(athleteId: number): Promise<AthleteStats> {
+export async function fetchAthleteStats(athleteId: string): Promise<AthleteStats> {
   const raw = await stravaGet<Record<string, unknown>>(`/athletes/${athleteId}/stats`);
   return {
     allRideTotals: mapTotals(raw.all_ride_totals),
@@ -234,7 +242,7 @@ export function mapActivityDetail(raw: Record<string, unknown>): ActivityDetail 
   }
   const gear = raw.gear as Record<string, unknown> | undefined;
   return {
-    id: num(raw.id),
+    id: idOf(raw),
     calories: optNum(raw.calories),
     description: str(raw.description) || undefined,
     photoUrl,
@@ -244,7 +252,7 @@ export function mapActivityDetail(raw: Record<string, unknown>): ActivityDetail 
 }
 
 export async function fetchActivityDetail(
-  id: number,
+  id: string,
   opts: { longCache?: boolean } = {},
 ): Promise<ActivityDetail> {
   const raw = await stravaGet<Record<string, unknown>>(
@@ -259,8 +267,7 @@ export function mapRoute(raw: Record<string, unknown>): PlannedRoute {
   const map = raw.map as Record<string, unknown> | undefined;
   const polyline = str(map?.summary_polyline) || str(map?.polyline);
   return {
-    // id_str is the safe form; numeric route ids can exceed 2^53
-    id: str(raw.id_str) || String(raw.id ?? ''),
+    id: idOf(raw),
     name: str(raw.name),
     distance: num(raw.distance),
     elevationGain: num(raw.elevation_gain),
@@ -269,7 +276,7 @@ export function mapRoute(raw: Record<string, unknown>): PlannedRoute {
   };
 }
 
-export async function fetchRoutes(athleteId: number): Promise<PlannedRoute[]> {
+export async function fetchRoutes(athleteId: string): Promise<PlannedRoute[]> {
   const raw = await stravaGet<unknown[]>(`/athletes/${athleteId}/routes?per_page=50`);
   if (!Array.isArray(raw)) return [];
   return raw.map((item) => mapRoute(item as Record<string, unknown>));

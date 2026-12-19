@@ -14,7 +14,7 @@ import type { ActivityRow } from './types';
 
 function row(overrides: Partial<ActivityRow> = {}): ActivityRow {
   return {
-    id: 1,
+    id: '1',
     name: 'Morning Run',
     type: 'Run',
     startDate: '2025-06-05T12:00:00Z',

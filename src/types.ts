@@ -55,7 +55,7 @@ export interface StravaConfig {
 
 /** Compact activity row mapped from a Strava SummaryActivity. */
 export interface ActivityRow {
-  id: number;
+  id: string;
   name: string;
   /** Strava sport_type, e.g. "Run", "TrailRun", "VirtualRide", "Padel". */
   type: string;
@@ -97,7 +97,7 @@ export interface ActivityRow {
 
 /** Extras only present on a DetailedActivity (one fetch per activity). */
 export interface ActivityDetail {
-  id: number;
+  id: string;
   calories?: number;
   description?: string;
   /** CDN URL of the primary photo (~600px). */
@@ -116,7 +116,7 @@ export interface GearItem {
 }
 
 export interface AthleteProfile {
-  id: number;
+  id: string;
   firstName: string;
   lastName: string;
   /** Profile photo URL; may be Strava's "avatar/athlete/large.png" placeholder. */
@@ -175,7 +175,7 @@ export interface PlannedRoute {
 
 /** One photo on the wall: the primary photo of a photo-bearing activity. */
 export interface PhotoItem {
-  activityId: number;
+  activityId: string;
   url: string;
   name: string;
   startDateLocal: string;
